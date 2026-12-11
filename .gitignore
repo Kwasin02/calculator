@@ -1,0 +1,27 @@
+# ---- Go (backend) ----
+/backend/bin/
+*.exe
+*.test
+*.out
+coverage.out
+coverage.html
+
+# ---- Node / Vite (frontend) ----
+node_modules/
+/frontend/dist/
+/frontend/coverage/
+*.tsbuildinfo
+*.log
+*.local
+
+# ---- Environment files (keep the .example ones) ----
+.env
+.env.*
+!.env.example
+
+# ---- Editors / OS / local tooling ----
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
