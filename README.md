@@ -196,6 +196,22 @@ The HTML report is written to `frontend/coverage/index.html`.
 | Backend | **total** | 305 tests and subtests | **96.6%** statements |
 | Frontend | `src/` (excluding `main.tsx` and type-only files) | 89 tests in 7 files | **100%** statements, functions and lines; 95.2% branches |
 
+### Coverage reports
+
+Generated reports are committed in [`docs/coverage/`](docs/coverage/), so they can be
+read without running anything:
+
+| File | Contents |
+|---|---|
+| [`backend.txt`](docs/coverage/backend.txt) | `go test ./... -cover` per package and `go tool cover -func` per function |
+| [`backend.html`](docs/coverage/backend.html) | Go per-line report (`go tool cover -html`) |
+| [`frontend.txt`](docs/coverage/frontend.txt) | Vitest coverage per file: statements, branches, functions, lines |
+| [`frontend/index.html`](docs/coverage/frontend/index.html) | Vitest per-line HTML report |
+
+GitHub shows `.html` files as source code: download the repository (or clone it) and
+open them in a browser. To regenerate them, run the commands in this section;
+the reports above were produced from the same commit.
+
 Uncovered code is defensive or wiring only: `main()` itself, logging when writing a
 response fails, the fallback branch of the JSON error classifier, and in the frontend
 the `?? value.length` fallback for an input's `selectionStart`, which is never `null`

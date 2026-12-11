@@ -1,0 +1,21 @@
+Frontend coverage (npm run coverage: Vitest 5 + v8)
+89 tests in 7 files, all passing.
+
+File                              Statements        Branches          Functions         Lines
+-------------------------------------------------------------------------------------------------------
+All files                         100% (110/110)    95.16% (59/62)    100% (31/31)      100% (100/100)
+src/api/client.ts                 100% (23/23)      100% (16/16)      100% (7/7)        100% (22/22)
+src/App.tsx                       100% (2/2)        100% (0/0)        100% (1/1)        100% (2/2)
+src/components/Calculator.tsx     100% (32/32)      81.25% (13/16)    100% (9/9)        100% (32/32)
+src/components/editing.ts         100% (11/11)      100% (4/4)        100% (3/3)        100% (9/9)
+src/components/Keypad.tsx         100% (3/3)        100% (2/2)        100% (3/3)        100% (3/3)
+src/components/keys.ts            100% (1/1)        100% (0/0)        100% (0/0)        100% (1/1)
+src/components/ResultDisplay.tsx  100% (6/6)        100% (4/4)        100% (2/2)        100% (6/6)
+src/config.ts                     100% (4/4)        100% (4/4)        100% (1/1)        100% (4/4)
+src/format.ts                     100% (1/1)        100% (0/0)        100% (1/1)        100% (1/1)
+src/validation/validate.ts        100% (27/27)      100% (16/16)      100% (4/4)        100% (20/20)
+
+Uncovered branches: the `?? value.length` fallbacks for an input's selectionStart
+(src/components/Calculator.tsx lines 36 and 97), which is never null on a text input.
+
+Per-line HTML report: frontend/index.html in this folder.

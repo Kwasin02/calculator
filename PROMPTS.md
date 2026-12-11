@@ -214,3 +214,22 @@ and an on-screen keypad. The single-operation endpoints were kept in the API.*
 | # | Prompt | Approved |
 |---|---|---|
 | 18 | `aprobado` | Expression evaluator: commit and push to GitHub |
+
+## 19. Check against the assignment
+
+*The user pasted the assignment as sent by the company and asked whether the
+project meets it. The assistant compared every requirement and found two gaps: the
+repository was private, and the coverage report was not committed as a file.*
+
+```text
+en  funcion de lo quee hicimos, esto cumplecon eestos requerimientos:
+```
+
+## 20. Publish
+
+*The assistant committed the generated coverage reports in `docs/coverage/`, linked
+them from the README, and made the GitHub repository public.*
+
+```text
+haz el repo publico y añade lo necesario para los requerimientos
+```

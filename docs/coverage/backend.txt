@@ -1,0 +1,62 @@
+Backend coverage (go test ./... -cover)
+
+ok  	calculator/backend/cmd/server	0.928s	coverage: 69.2% of statements
+ok  	calculator/backend/internal/calculator	0.369s	coverage: 100.0% of statements
+ok  	calculator/backend/internal/expression	1.266s	coverage: 98.9% of statements
+ok  	calculator/backend/internal/httpapi	0.665s	coverage: 97.3% of statements
+
+Per function (go tool cover -func):
+
+calculator/backend/cmd/server/main.go:35:			loadConfig		100.0%
+calculator/backend/cmd/server/main.go:46:			main			0.0%
+calculator/backend/cmd/server/main.go:61:			run			92.3%
+calculator/backend/internal/calculator/calculator.go:63:	Operations		100.0%
+calculator/backend/internal/calculator/calculator.go:71:	ParseOperation		100.0%
+calculator/backend/internal/calculator/calculator.go:81:	Arity			100.0%
+calculator/backend/internal/calculator/calculator.go:87:	Calculate		100.0%
+calculator/backend/internal/calculator/calculator.go:109:	Add			100.0%
+calculator/backend/internal/calculator/calculator.go:114:	Subtract		100.0%
+calculator/backend/internal/calculator/calculator.go:119:	Multiply		100.0%
+calculator/backend/internal/calculator/calculator.go:127:	Divide			100.0%
+calculator/backend/internal/calculator/calculator.go:137:	Power			100.0%
+calculator/backend/internal/calculator/calculator.go:142:	Sqrt			100.0%
+calculator/backend/internal/calculator/calculator.go:150:	Percentage		100.0%
+calculator/backend/internal/calculator/calculator.go:157:	fold			100.0%
+calculator/backend/internal/calculator/calculator.go:179:	fixed			100.0%
+calculator/backend/internal/calculator/calculator.go:186:	checkCount		100.0%
+calculator/backend/internal/calculator/calculator.go:195:	finite			100.0%
+calculator/backend/internal/calculator/errors.go:37:		Error			100.0%
+calculator/backend/internal/expression/expression.go:50:	Error			100.0%
+calculator/backend/internal/expression/expression.go:60:	Evaluate		100.0%
+calculator/backend/internal/expression/expression.go:91:	peek			100.0%
+calculator/backend/internal/expression/expression.go:93:	advance			100.0%
+calculator/backend/internal/expression/expression.go:100:	enter			100.0%
+calculator/backend/internal/expression/expression.go:108:	leave			100.0%
+calculator/backend/internal/expression/expression.go:111:	expression		100.0%
+calculator/backend/internal/expression/expression.go:138:	term			100.0%
+calculator/backend/internal/expression/expression.go:172:	unary			100.0%
+calculator/backend/internal/expression/expression.go:197:	power			92.9%
+calculator/backend/internal/expression/expression.go:219:	postfix			87.5%
+calculator/backend/internal/expression/expression.go:235:	primary			100.0%
+calculator/backend/internal/expression/expression.go:280:	expectedOperand		100.0%
+calculator/backend/internal/expression/expression.go:288:	unexpected		100.0%
+calculator/backend/internal/expression/expression.go:298:	at			100.0%
+calculator/backend/internal/expression/lexer.go:54:		tokenize		100.0%
+calculator/backend/internal/expression/lexer.go:98:		lexNumber		100.0%
+calculator/backend/internal/expression/lexer.go:141:		isDigit			100.0%
+calculator/backend/internal/httpapi/cors.go:11:			withCORS		100.0%
+calculator/backend/internal/httpapi/errors.go:44:		Error			100.0%
+calculator/backend/internal/httpapi/errors.go:55:		toAPIError		100.0%
+calculator/backend/internal/httpapi/handlers.go:42:		health			100.0%
+calculator/backend/internal/httpapi/handlers.go:49:		calculate		100.0%
+calculator/backend/internal/httpapi/handlers.go:80:		evaluate		100.0%
+calculator/backend/internal/httpapi/handlers.go:103:		notFound		100.0%
+calculator/backend/internal/httpapi/handlers.go:109:		methodNotAllowed	100.0%
+calculator/backend/internal/httpapi/handlers.go:116:		writeError		75.0%
+calculator/backend/internal/httpapi/handlers.go:124:		writeJSON		75.0%
+calculator/backend/internal/httpapi/request.go:38:		text			100.0%
+calculator/backend/internal/httpapi/request.go:47:		decodeJSON		100.0%
+calculator/backend/internal/httpapi/request.go:74:		numbers			100.0%
+calculator/backend/internal/httpapi/request.go:90:		decodeError		90.9%
+calculator/backend/internal/httpapi/routes.go:15:		NewHandler		100.0%
+total:								(statements)		96.6%
