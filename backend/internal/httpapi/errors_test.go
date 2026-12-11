@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"calculator/backend/internal/calculator"
+	"calculator/backend/internal/expression"
 )
 
 // Internal test (same package) so we can reach toAPIError directly, including
@@ -23,6 +24,8 @@ func TestToAPIError(t *testing.T) {
 		{"operand count error", &calculator.OperandCountError{Operation: calculator.OpSqrt, Arity: calculator.Arity{Min: 1, Max: 1}, Got: 2},
 			400, codeInvalidOperandCount, `operation "sqrt" takes exactly 1 operand, got 2`},
 		{"wrapped request error", fmt.Errorf("ctx: %w", &requestError{codeInvalidJSON, "y"}), 400, codeInvalidJSON, "y"},
+		{"expression syntax error", fmt.Errorf("ctx: %w", &expression.SyntaxError{Pos: 3, Msg: "bad"}), 400, codeInvalidExpression,
+			"invalid expression: bad at position 3"},
 		{"unknown operation", calculator.ErrUnknownOperation, 404, codeUnknownOperation, calculator.ErrUnknownOperation.Error()},
 		{"not found", errNotFound, 404, codeNotFound, errNotFound.Error()},
 		{"method not allowed", errMethodNotAllowed, 405, codeMethodNotAllowed, errMethodNotAllowed.Error()},

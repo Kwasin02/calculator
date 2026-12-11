@@ -7,6 +7,7 @@ import (
 	"net/http"
 
 	"calculator/backend/internal/calculator"
+	"calculator/backend/internal/expression"
 )
 
 // handler holds the dependencies shared by all HTTP handlers.
@@ -21,6 +22,11 @@ type healthResponse struct {
 type calcResponse struct {
 	Operation string  `json:"operation"`
 	Result    float64 `json:"result"`
+}
+
+type evalResponse struct {
+	Expression string  `json:"expression"`
+	Result     float64 `json:"result"`
 }
 
 type errorDetail struct {
@@ -48,8 +54,8 @@ func (h *handler) calculate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	req, err := decodeCalcRequest(w, r)
-	if err != nil {
+	var req calcRequest
+	if err := decodeJSON(w, r, &req); err != nil {
 		h.writeError(w, err)
 		return
 	}
@@ -67,6 +73,30 @@ func (h *handler) calculate(w http.ResponseWriter, r *http.Request) {
 	}
 
 	h.writeJSON(w, http.StatusOK, calcResponse{Operation: string(op), Result: result})
+}
+
+// evaluate handles POST /api/v1/evaluate: decode → evaluate → respond.
+// Parsing and the math live in the expression package.
+func (h *handler) evaluate(w http.ResponseWriter, r *http.Request) {
+	var req evalRequest
+	if err := decodeJSON(w, r, &req); err != nil {
+		h.writeError(w, err)
+		return
+	}
+
+	input, err := req.text()
+	if err != nil {
+		h.writeError(w, err)
+		return
+	}
+
+	result, err := expression.Evaluate(input)
+	if err != nil {
+		h.writeError(w, err)
+		return
+	}
+
+	h.writeJSON(w, http.StatusOK, evalResponse{Expression: input, Result: result})
 }
 
 // notFound is the catch-all for paths that match no route.

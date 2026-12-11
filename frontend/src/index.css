@@ -62,16 +62,12 @@ h1 {
   min-width: 0;
 }
 
-/* ---- Operation selector ---- */
+/* ---- Expression input ---- */
 
-.operations {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
+.field {
+  display: grid;
 }
 
-.operations legend,
 .field label {
   margin-bottom: 0.4rem;
   font-size: 0.9rem;
@@ -79,80 +75,31 @@ h1 {
   color: var(--muted);
 }
 
-.operations-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.5rem;
-}
-
-.operation {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 3rem; /* comfortable touch target */
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  font-size: 1.25rem;
-  cursor: pointer;
-  user-select: none;
-}
-
-/* Hide the native radio but keep it focusable and readable by screen readers. */
-.operation input {
-  position: absolute;
-  opacity: 0;
-  inset: 0;
-  margin: 0;
-  cursor: pointer;
-}
-
-.operation:has(input:checked) {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-text);
-}
-
-.operation:has(input:focus-visible) {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* ---- Operand inputs ---- */
-
-.operands {
-  display: grid;
-  gap: 1rem;
-}
-
-.field {
-  display: grid;
-}
-
-.field-row {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.field input {
-  flex: 1;
-  min-width: 0; /* lets the input shrink next to the remove button */
+.expression-input {
   width: 100%;
-  padding: 0.7rem 0.8rem;
-  font-size: 1.1rem; /* >= 16px stops iOS from zooming on focus */
+  min-width: 0;
+  padding: 0.75rem 0.85rem;
+  font-size: 1.3rem; /* >= 16px stops iOS from zooming on focus */
+  font-variant-numeric: tabular-nums;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
 }
 
-.field input:focus-visible {
+.expression-input:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 1px;
 }
 
-.field input[aria-invalid='true'] {
+.expression-input[aria-invalid='true'] {
   border-color: var(--error);
+}
+
+.field-hint {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
 }
 
 .field-error {
@@ -161,40 +108,47 @@ h1 {
   color: var(--error);
 }
 
-/* ---- Add / remove operand buttons ---- */
+/* ---- Keypad ---- */
 
-.remove-operand {
-  flex: none;
-  width: 2.75rem; /* comfortable touch target */
-  font-size: 1.4rem;
-  line-height: 1;
-  color: var(--muted);
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+
+.key {
+  min-height: 3rem; /* comfortable touch target */
+  font-size: 1.25rem;
+  color: var(--text);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   cursor: pointer;
+  user-select: none;
+  touch-action: manipulation; /* no double-tap zoom on fast taps */
 }
 
-.add-operand {
-  justify-self: start;
-  min-height: 2.75rem;
-  padding: 0 1rem;
-  font-size: 0.95rem;
-  font-weight: 600;
+.key-operator {
   color: var(--accent);
-  background: transparent;
-  border: 1px dashed var(--accent);
-  border-radius: var(--radius);
-  cursor: pointer;
+  font-weight: 600;
+  background: var(--success-bg);
 }
 
-.remove-operand:hover,
-.add-operand:hover {
-  background: var(--bg);
+.key-wide {
+  grid-column: span 2;
+  font-size: 1rem;
+  font-weight: 600;
 }
 
-.remove-operand:focus-visible,
-.add-operand:focus-visible {
+.key-clear {
+  color: var(--error);
+}
+
+.key:hover {
+  filter: brightness(0.96);
+}
+
+.key:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
@@ -218,9 +172,7 @@ h1 {
 }
 
 .controls:disabled .submit,
-.controls:disabled .operation,
-.controls:disabled .add-operand,
-.controls:disabled .remove-operand,
+.controls:disabled .key,
 .controls:disabled input {
   opacity: 0.6;
   cursor: progress;
@@ -288,18 +240,6 @@ h1 {
   background: var(--error-bg);
 }
 
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
 /* ---- Wider screens ---- */
 
 @media (min-width: 40rem) {
@@ -309,13 +249,5 @@ h1 {
 
   .calculator {
     padding: 1.75rem;
-  }
-
-  .operations-grid {
-    grid-template-columns: repeat(7, 1fr);
-  }
-
-  .operands {
-    grid-template-columns: 1fr 1fr;
   }
 }

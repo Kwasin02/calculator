@@ -24,23 +24,47 @@ type calcRequest struct {
 	Operands []json.RawMessage `json:"operands"`
 }
 
-// decodeCalcRequest reads exactly one JSON object from the body. Any problem
-// is returned as a *requestError (400).
-func decodeCalcRequest(w http.ResponseWriter, r *http.Request) (calcRequest, error) {
+// evalRequest is the JSON body of POST /api/v1/evaluate:
+//
+//	{"expression": "2 + 3 * 4"}
+//
+// A pointer tells a missing or null field (nil) apart from an empty string.
+type evalRequest struct {
+	Expression *string `json:"expression"`
+}
+
+// text returns the expression, or MISSING_EXPRESSION when the field is absent.
+// An empty or blank string is left to the expression package, which reports it.
+func (req evalRequest) text() (string, error) {
+	if req.Expression == nil {
+		return "", &requestError{codeMissingExpression, `field "expression" is required`}
+	}
+	return *req.Expression, nil
+}
+
+// decodeJSON reads exactly one JSON object from the body into dst, which must
+// be a pointer. Any problem is returned as a *requestError (400).
+func decodeJSON(w http.ResponseWriter, r *http.Request, dst any) error {
 	r.Body = http.MaxBytesReader(w, r.Body, maxBodyBytes)
 
 	dec := json.NewDecoder(r.Body)
 	dec.DisallowUnknownFields()
 
-	var req calcRequest
-	if err := dec.Decode(&req); err != nil {
-		return calcRequest{}, decodeError(err)
+	if err := dec.Decode(dst); err != nil {
+		return decodeError(err)
 	}
 	// Reject trailing data such as `{...}{...}` or `{...} garbage`.
 	if err := dec.Decode(&struct{}{}); !errors.Is(err, io.EOF) {
-		return calcRequest{}, &requestError{codeInvalidJSON, "request body must contain a single JSON object"}
+		return &requestError{codeInvalidJSON, "request body must contain a single JSON object"}
 	}
-	return req, nil
+	return nil
+}
+
+// fieldTypes describes the expected JSON type of each request field, for
+// error messages such as `field "operands" must be an array of numbers`.
+var fieldTypes = map[string]string{
+	"operands":   "an array of numbers",
+	"expression": "a string",
 }
 
 // numbers converts the raw operands to float64, rejecting anything that is not
@@ -71,8 +95,8 @@ func decodeError(err error) *requestError {
 	)
 	switch {
 	case errors.As(err, &typeErr) && typeErr.Field != "":
-		// e.g. {"operands": 5} or {"operands": "1,2"}
-		return &requestError{codeInvalidJSON, fmt.Sprintf("field %q must be an array of numbers", typeErr.Field)}
+		// e.g. {"operands": 5} or {"expression": 42}
+		return &requestError{codeInvalidJSON, fmt.Sprintf("field %q must be %s", typeErr.Field, fieldTypes[typeErr.Field])}
 	case errors.As(err, &typeErr):
 		// Wrong type for the whole body, e.g. an array or a bare number.
 		return &requestError{codeInvalidJSON, "request body must be a JSON object"}

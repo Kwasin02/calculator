@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"calculator/backend/internal/calculator"
+	"calculator/backend/internal/expression"
 )
 
 // Machine-readable error codes returned in the "code" field of every error
@@ -14,6 +15,8 @@ const (
 	codeMissingOperands     = "MISSING_OPERANDS"
 	codeInvalidOperand      = "INVALID_OPERAND"
 	codeInvalidOperandCount = "INVALID_OPERAND_COUNT"
+	codeMissingExpression   = "MISSING_EXPRESSION"
+	codeInvalidExpression   = "INVALID_EXPRESSION"
 	codeUnknownOperation    = "UNKNOWN_OPERATION"
 	codeNotFound            = "NOT_FOUND"
 	codeMethodNotAllowed    = "METHOD_NOT_ALLOWED"
@@ -51,14 +54,17 @@ type apiError struct {
 // codes and API error codes. Handlers never pick a status code for an error.
 func toAPIError(err error) apiError {
 	var (
-		reqErr   *requestError
-		countErr *calculator.OperandCountError
+		reqErr    *requestError
+		countErr  *calculator.OperandCountError
+		syntaxErr *expression.SyntaxError
 	)
 	switch {
 	case errors.As(err, &reqErr):
 		return apiError{http.StatusBadRequest, reqErr.code, reqErr.message}
 	case errors.As(err, &countErr):
 		return apiError{http.StatusBadRequest, codeInvalidOperandCount, countErr.Error()}
+	case errors.As(err, &syntaxErr):
+		return apiError{http.StatusBadRequest, codeInvalidExpression, syntaxErr.Error()}
 	case errors.Is(err, calculator.ErrUnknownOperation):
 		return apiError{http.StatusNotFound, codeUnknownOperation, err.Error()}
 	case errors.Is(err, errNotFound):

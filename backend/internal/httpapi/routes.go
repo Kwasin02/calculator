@@ -19,6 +19,10 @@ func NewHandler(allowedOrigin string, logger *slog.Logger) http.Handler {
 	mux.HandleFunc("GET /health", h.health) // GET patterns also match HEAD
 	mux.HandleFunc("/health", h.methodNotAllowed("GET, HEAD"))
 
+	// A literal segment is more specific than a wildcard, so "evaluate" never
+	// reaches the {operation} handler. Other methods on /api/v1/evaluate fall
+	// through to the 405 handler below, which already advertises POST.
+	mux.HandleFunc("POST /api/v1/evaluate", h.evaluate)
 	mux.HandleFunc("POST /api/v1/{operation}", h.calculate)
 	mux.HandleFunc("/api/v1/{operation}", h.methodNotAllowed("POST"))
 

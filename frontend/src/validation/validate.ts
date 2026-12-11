@@ -1,65 +1,58 @@
-import type { Operation } from '../operations'
+/** Same limit as the backend (expression.MaxLength), counted in characters. */
+export const MAX_EXPRESSION_LENGTH = 1000
 
-/** One entry per input, in order: an error message, or undefined if valid. */
-export type FieldErrors = (string | undefined)[]
+export const MESSAGES = {
+  required: 'Enter an expression, e.g. 2 + 3 × 4.',
+  tooLong: `The expression must not exceed ${String(MAX_EXPRESSION_LENGTH)} characters.`,
+  invalidCharacter: (character: string) =>
+    `"${character}" is not allowed. Use numbers, + − × ÷ ^ % √ and parentheses.`,
+  missingClose: 'A "(" is missing its closing ")".',
+  missingOpen: 'A ")" has no matching "(".',
+} as const
 
 /**
  * A discriminated union: check `ok` and TypeScript narrows the type, so
- * `operands` only exists on success and `errors` only on failure.
+ * `expression` only exists on success and `error` only on failure.
  */
-export type ValidationResult = { ok: true; operands: number[] } | { ok: false; errors: FieldErrors }
+export type ValidationResult = { ok: true; expression: string } | { ok: false; error: string }
 
-export const MESSAGES = {
-  required: 'This field is required.',
-  notANumber: 'Enter a valid number, e.g. 42, -3.5 or 1e3.',
-  tooLarge: 'This number is too large.',
-  divisionByZero: 'Cannot divide by zero.',
-  negativeSqrt: 'Cannot take the square root of a negative number.',
-} as const
-
-// Optional sign, digits with an optional decimal point (".5" and "5." allowed),
-// optional exponent. Rejects things Number() would accept but a user did not
-// mean as a number: "", "0x10", "Infinity", "1,5", "1_000".
-const NUMBER_PATTERN = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/
-
-type ParsedOperand = { ok: true; value: number } | { ok: false; error: string }
-
-export function parseOperand(raw: string): ParsedOperand {
-  const text = raw.trim()
-  if (text === '') return { ok: false, error: MESSAGES.required }
-  if (!NUMBER_PATTERN.test(text)) return { ok: false, error: MESSAGES.notANumber }
-  const value = Number(text)
-  if (!Number.isFinite(value)) return { ok: false, error: MESSAGES.tooLarge }
-  return { ok: true, value }
-}
-
-/** Errors we can detect for a single well-formed number before calling the API. */
-function domainError(operation: Operation, index: number, value: number): string | undefined {
-  if (operation === 'divide' && index > 0 && value === 0) return MESSAGES.divisionByZero
-  if (operation === 'sqrt' && value < 0) return MESSAGES.negativeSqrt
-  return undefined
-}
+// Characters the backend grammar can use. "e"/"E" is for exponents (1e3);
+// the word "sqrt" is removed before this check.
+const ALLOWED_CHARACTER = /[\d.eE\s+\-−*×/÷^%√()]/u
 
 /**
- * Validates the raw input strings for an operation, one error slot per input.
- * It catches what we can know before calling the API (empty, not a number,
- * ÷0, √negative). How many inputs there are is controlled by the UI from the
- * operation's arity; the backend still validates everything and remains the
- * source of truth, e.g. for overflow.
+ * Quick checks that give instant feedback before calling the API: empty input,
+ * length, characters that can never be valid, and unbalanced parentheses.
+ *
+ * It deliberately does NOT re-implement the grammar. The backend parser is the
+ * single source of truth for precedence and syntax, and it reports the exact
+ * position of any other mistake (e.g. "2 + * 3").
  */
-export function validateCalculation(operation: Operation, rawOperands: readonly string[]): ValidationResult {
-  const errors: FieldErrors = []
-  const operands: number[] = []
+export function validateExpression(raw: string): ValidationResult {
+  const expression = raw.trim()
+  if (expression === '') return { ok: false, error: MESSAGES.required }
 
-  rawOperands.forEach((raw, index) => {
-    const parsed = parseOperand(raw)
-    if (!parsed.ok) {
-      errors.push(parsed.error)
-      return
+  // Array.from counts characters (code points), as the backend does, not UTF-16 units.
+  if (Array.from(expression).length > MAX_EXPRESSION_LENGTH) return { ok: false, error: MESSAGES.tooLong }
+
+  const withoutSqrt = expression.replace(/sqrt/giu, '')
+  const invalid = Array.from(withoutSqrt).find((character) => !ALLOWED_CHARACTER.test(character))
+  if (invalid !== undefined) return { ok: false, error: MESSAGES.invalidCharacter(invalid) }
+
+  const parenthesesError = checkParentheses(expression)
+  if (parenthesesError !== undefined) return { ok: false, error: parenthesesError }
+
+  return { ok: true, expression }
+}
+
+function checkParentheses(expression: string): string | undefined {
+  let open = 0
+  for (const character of expression) {
+    if (character === '(') open++
+    if (character === ')') {
+      if (open === 0) return MESSAGES.missingOpen
+      open--
     }
-    errors.push(domainError(operation, index, parsed.value))
-    operands.push(parsed.value)
-  })
-
-  return errors.every((error) => error === undefined) ? { ok: true, operands } : { ok: false, errors }
+  }
+  return open > 0 ? MESSAGES.missingClose : undefined
 }

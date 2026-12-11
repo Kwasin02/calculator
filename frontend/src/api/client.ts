@@ -1,12 +1,11 @@
-import type { Operation } from '../operations'
-import type { ApiErrorResponse, CalculationRequest, CalculationResponse, CalculatorClient } from './types'
+import type { ApiErrorResponse, CalculatorClient, EvaluateRequest, EvaluateResponse } from './types'
 
 /** Error codes produced by the client itself (the backend's codes are passed through). */
 export const NETWORK_ERROR = 'NETWORK_ERROR'
 export const UNEXPECTED_RESPONSE = 'UNEXPECTED_RESPONSE'
 
 /**
- * Every failure of `calculate` is an ApiError, so callers handle one type.
+ * Every failure of `evaluate` is an ApiError, so callers handle one type.
  * `status` is the HTTP status, or 0 when the server could not be reached.
  */
 export class ApiError extends Error {
@@ -27,11 +26,11 @@ export class ApiError extends Error {
  */
 export function createCalculatorClient(baseUrl: string, fetchFn: typeof fetch = fetch): CalculatorClient {
   return {
-    async calculate(operation: Operation, operands: readonly number[]): Promise<number> {
-      const request: CalculationRequest = { operands }
+    async evaluate(expression: string): Promise<number> {
+      const request: EvaluateRequest = { expression }
       let response: Response
       try {
-        response = await fetchFn(`${baseUrl}/api/v1/${operation}`, {
+        response = await fetchFn(`${baseUrl}/api/v1/evaluate`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(request),
@@ -55,7 +54,7 @@ export function createCalculatorClient(baseUrl: string, fetchFn: typeof fetch = 
         )
       }
 
-      if (!isCalculationResponse(body)) {
+      if (!isEvaluateResponse(body)) {
         throw new ApiError('Unexpected response from the server.', UNEXPECTED_RESPONSE, response.status)
       }
       return body.result
@@ -67,7 +66,7 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
-function isCalculationResponse(value: unknown): value is CalculationResponse {
+function isEvaluateResponse(value: unknown): value is EvaluateResponse {
   return isObject(value) && typeof value.result === 'number' && Number.isFinite(value.result)
 }
 

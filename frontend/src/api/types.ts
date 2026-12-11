@@ -1,13 +1,11 @@
-import type { Operation } from '../operations'
-
-/** Body sent to POST /api/v1/{operation}. */
-export interface CalculationRequest {
-  operands: readonly number[]
+/** Body sent to POST /api/v1/evaluate. */
+export interface EvaluateRequest {
+  expression: string
 }
 
 /** 200 response from the backend. */
-export interface CalculationResponse {
-  operation: Operation
+export interface EvaluateResponse {
+  expression: string
   result: number
 }
 
@@ -21,5 +19,5 @@ export interface ApiErrorResponse {
 
 /** What the UI depends on. Components receive this, never `fetch` directly. */
 export interface CalculatorClient {
-  calculate(operation: Operation, operands: readonly number[]): Promise<number>
+  evaluate(expression: string): Promise<number>
 }

@@ -27,7 +27,7 @@ export function ResultDisplay({ outcome }: ResultDisplayProps) {
 function renderOutcome(outcome: Outcome) {
   switch (outcome.status) {
     case 'idle':
-      return <p className="result-placeholder">Enter the numbers and press Calculate.</p>
+      return <p className="result-placeholder">Type an expression and press Calculate.</p>
     case 'loading':
       return (
         <p className="result-loading" role="status">

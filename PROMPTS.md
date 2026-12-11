@@ -160,3 +160,57 @@ Crea el rpositorio por favor
 
 *The assistant installed the GitHub CLI with `winget`. The user signed in to GitHub
 in the browser, and the assistant created the private repository and pushed `main`.*
+
+## 13–14. Signing in to GitHub
+
+*The `gh auth login` prompt in the terminal tab was easy to miss. The assistant
+closed that tab and printed the one-time device code in the chat instead. The user
+then shared a screenshot of the GitHub device page, which waits for the code to be
+typed; nothing is sent to the user.*
+
+```text
+no aun no, no me sale para iniciarsesion
+```
+
+```text
+no me llega nada
+```
+
+## 15–16. Running the app
+
+*The assistant explained how to clone and run the app with Docker or in development
+mode, then started it with `docker compose up --build -d` and opened it in the
+browser pane.*
+
+```text
+como la corro o instalo-
+```
+
+```text
+puedes abrirlo pormi_
+```
+
+## 17. Scope change: whole expressions
+
+*The user noticed that one calculation could use only one operation. The assistant
+asked three questions, and the user picked:*
+
+```text
+no admite varias operaciones al tiempo
+```
+
+| Question | Answer |
+|---|---|
+| How to combine operations | Type the expression; the backend parses it |
+| Order of operations | Standard mathematics (`2 + 3 × 4 = 14`) |
+| Keep the old "operation + numbers" UI | No, replace it |
+
+*The assistant added a Go expression parser (`internal/expression`) and the
+`POST /api/v1/evaluate` endpoint, and replaced the frontend with an expression input
+and an on-screen keypad. The single-operation endpoints were kept in the API.*
+
+## 18. Approval
+
+| # | Prompt | Approved |
+|---|---|---|
+| 18 | `aprobado` | Expression evaluator: commit and push to GitHub |
