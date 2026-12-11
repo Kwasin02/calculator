@@ -1,0 +1,29 @@
+# Runs the full application:
+#   frontend → http://localhost:3000
+#   backend  → http://localhost:8080
+#
+# The browser loads the UI from :3000 and then calls the API on :8080 directly,
+# so the backend must allow the :3000 origin (CORS) and the frontend must be
+# built with the API URL the browser will use.
+name: calculator
+
+services:
+  backend:
+    build: ./backend
+    environment:
+      PORT: "8080"
+      CORS_ALLOWED_ORIGIN: http://localhost:3000
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: http://localhost:8080
+    ports:
+      - "3000:8080"
+    depends_on:
+      - backend
+    restart: unless-stopped

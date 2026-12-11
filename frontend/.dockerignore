@@ -1,0 +1,10 @@
+# Keep the build context small; node_modules is reinstalled inside the image
+# for Linux (Windows binaries in a local node_modules would not work there).
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+Dockerfile
+.dockerignore
